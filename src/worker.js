@@ -22,6 +22,10 @@ async function route(req, env) {
   const url = new URL(req.url);
   let path = url.pathname;
 
+  // jedna hlavní adresa pro Google: www → bez www
+  if (url.hostname.startsWith('www.')) return Response.redirect('https://' + url.hostname.slice(4) + path + url.search, 301);
+  const devHost = url.hostname.endsWith('.workers.dev');
+
   // přesměrování starých adres a koncových lomítek
   if (/^\/rozvrh-hodin\/?$/.test(path)) return Response.redirect(url.origin + '/rozvrh', 301);
   if (/^\/(index|o-nas|rozvrh|cenik|aktuality|kontakt)(\.php|\/)$/.test(path)) return Response.redirect(url.origin + path.replace(/(\.php|\/)$/, '').replace('/index', '/') + url.search, 301);
@@ -39,7 +43,12 @@ async function route(req, env) {
   let view = fn ? fn(data, url) : null;
   const status = view ? 200 : 404;
   view ||= T.notFound();
-  return html(T.layout(data, { ...view, origin: url.origin }), status, { 'cache-control': 'public, max-age=60' });
+  const canon = url.origin + (path === '/' ? '/' : path) + (path === '/aktuality' && url.searchParams.get('id') ? '?id=' + encodeURIComponent(url.searchParams.get('id')) : '');
+  return html(T.layout(data, { ...view, origin: url.origin, canonical: status === 200 ? canon : null }), status, {
+    'cache-control': 'public, max-age=60',
+    // testovací adresa .workers.dev se nemá objevit v Googlu
+    ...(devHost ? { 'x-robots-tag': 'noindex' } : {})
+  });
 }
 
 // ---------- data ----------

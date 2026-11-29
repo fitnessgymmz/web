@@ -3,7 +3,7 @@
 export const DAYS = { 1: 'Pondělí', 2: 'Úterý', 3: 'Středa', 4: 'Čtvrtek', 5: 'Pátek', 6: 'Sobota', 7: 'Neděle' };
 const DAYS_SHORT = { 1: 'Po', 2: 'Út', 3: 'St', 4: 'Čt', 5: 'Pá', 6: 'So', 7: 'Ne' };
 const MONTHS = ['', 'ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
-const V = '3'; // verze CSS/JS kvůli cache
+const V = '5'; // verze CSS/JS kvůli cache
 
 export const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const para = s => String(s || '').trim().split(/\n\s*\n/).filter(p => p.trim()).map(p => '<p>' + e(p.trim()).replace(/\n/g, '<br>\n') + '</p>').join('');
@@ -38,9 +38,9 @@ export function publishedPosts(data, type = null) {
 const NAV = [['/', 'index', 'Úvod'], ['/o-nas', 'o-nas', 'O nás'], ['/rozvrh', 'rozvrh', 'Rozvrh'], ['/cenik', 'cenik', 'Ceník'], ['/aktuality', 'aktuality', 'Aktuality a akce'], ['/kontakt', 'kontakt', 'Kontakt']];
 const LOGO = `<span class="logo-text"><b>Fitness Gym</b><i>Martiny Zábranské</i></span>`;
 
-export function layout(data, { page, title, desc, body, origin }) {
+export function layout(data, { page, title, seoTitle, desc, body, origin, canonical }) {
   const s = data.site;
-  const full = (title ? title + ' – ' : '') + s.name;
+  const full = seoTitle || ((title ? title + ' – ' : '') + s.name);
   const d = desc || s.tagline;
   return `<!DOCTYPE html>
 <html lang="cs">
@@ -52,12 +52,20 @@ export function layout(data, { page, title, desc, body, origin }) {
 <meta property="og:title" content="${e(full)}">
 <meta property="og:description" content="${e(d)}">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="${e(s.name)}">
+${canonical ? `<link rel="canonical" href="${e(canonical)}"><meta property="og:url" content="${e(canonical)}">` : ''}
+${page === 'index' && origin ? `<script type="application/ld+json">${jsonLd(data, origin)}</script>` : ''}
 ${s.hero_image && origin ? `<meta property="og:image" content="${e(origin + src(s.hero_image))}">` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v=${V}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23161616'/><text x='16' y='21.5' font-family='Arial' font-size='13' font-weight='700' fill='white' text-anchor='middle'>MZ</text></svg>">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
 </head>
 <body class="page-${e(page)}">
 <header class="site-header">
@@ -107,6 +115,42 @@ ${body}
 </html>`;
 }
 
+// ---------- strukturovaná data pro Google (schema.org) ----------
+const SCHEMA_DAYS = { 'pondělí': 'Monday', 'úterý': 'Tuesday', 'středa': 'Wednesday', 'čtvrtek': 'Thursday', 'pátek': 'Friday', 'sobota': 'Saturday', 'neděle': 'Sunday' };
+const ORDER = Object.values(SCHEMA_DAYS);
+function openingHours(list) {
+  const out = [];
+  for (const h of list || []) {
+    const t = /(\d{1,2})[:.](\d{2})\s*[–-]\s*(\d{1,2})[:.](\d{2})/.exec(h.time || '');
+    if (!t) continue;
+    const names = String(h.days || '').toLowerCase().split(/\s*[–-]\s*/).map(x => SCHEMA_DAYS[x.trim()]).filter(Boolean);
+    if (!names.length) continue;
+    const days = names.length === 2 ? ORDER.slice(ORDER.indexOf(names[0]), ORDER.indexOf(names[1]) + 1) : names;
+    out.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: days, opens: t[1].padStart(2, '0') + ':' + t[2], closes: t[3].padStart(2, '0') + ':' + t[4] });
+  }
+  return out;
+}
+function jsonLd(data, origin) {
+  const s = data.site;
+  const [street, rest = ''] = String(s.address || '').split(/,\s*/);
+  const pc = /(\d{3}\s?\d{2})\s*(.*)/.exec(rest) || [];
+  const gym = {
+    '@context': 'https://schema.org', '@type': 'ExerciseGym', '@id': origin + '/#gym',
+    name: s.name, url: origin + '/', telephone: s.phone, email: s.email,
+    logo: origin + '/logo.png',
+    description: s.tagline,
+    image: s.hero_image ? origin + src(s.hero_image) : undefined,
+    address: { '@type': 'PostalAddress', streetAddress: street, postalCode: pc[1], addressLocality: pc[2] || 'Brno', addressCountry: 'CZ' },
+    openingHoursSpecification: openingHours(s.hours),
+    priceRange: '200 Kč – 6 000 Kč',
+    sameAs: [s.facebook, s.instagram].filter(Boolean)
+  };
+  const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: s.name, alternateName: ['Fitness Gym MZ', 'Fitness Martiny Zábranské'], url: origin + '/' };
+  return JSON.stringify([gym, site]).replace(/</g, '\\u003c');
+}
+
+const lessonNames = (data, n = 5) => (data.lessons || []).map(l => l.name).filter(x => !/začátečník/i.test(x)).slice(0, n).join(', ');
+
 const hours = s => `<dl class="hours">${(s.hours || []).map(h => `<dt>${e(h.days)}</dt><dd>${e(h.time)}</dd>`).join('')}</dl>`;
 
 const postCard = p => `
@@ -136,11 +180,11 @@ export function home(data) {
   const posts = publishedPosts(data).slice(0, 3);
   const res = `href="${e(s.reservation_url)}" ${ext}`;
   return {
-    page: 'index', title: '', desc: s.tagline, body: `
+    page: 'index', title: '', seoTitle: s.name + ' | Skupinové lekce a fitness Brno', desc: short('Fitness studio kousek od centra Brna. ' + lessonNames(data) + ' v malých skupinách do ' + cap + ' lidí. Klimatizace, pro muže i ženy.', 160), body: `
 <section class="hero wrap">
   <div class="hero-text">
     <p class="eyebrow">Fitness studio · Brno</p>
-    <h1>Cvičení v&nbsp;malé skupině, kousek od&nbsp;centra.</h1>
+    <h1>Cvičení v&nbsp;malé skupině, kousek od&nbsp;centra Brna.</h1>
     <p class="lead">Maximálně ${cap} lidí na lekci, klimatizované studio a lektorky, které vás znají jménem. Pro muže i&nbsp;ženy, začátečníky i&nbsp;pokročilé.</p>
     <div class="actions">
       <a class="btn btn-dark" ${res}>Rezervovat lekci</a>
@@ -209,7 +253,7 @@ export function about(data) {
   const [lead, ...rest] = data.trainers || [];
   const gallery = data.gallery || [];
   return {
-    page: 'o-nas', title: 'O nás', desc: 'Kdo jsme a kdo s vámi cvičí – lektorky ' + s.name + ' v Brně.', body: `
+    page: 'o-nas', title: 'O nás', seoTitle: 'O nás a lektorky | ' + s.name + ' Brno', desc: 'Komorní fitness studio v Brně a lektorky, které vás znají jménem. Martina Zábranská a tým – přes 20 let zkušeností s lekcemi pilates, TAE-BO a kruhového tréninku.', body: `
 <section class="wrap page-head">
   <p class="eyebrow">O nás</p>
   <h1>${e(s.about_title)}</h1>
@@ -256,6 +300,10 @@ ${gallery.length ? `<section class="wrap section" id="studio">
     </article>`).join('')}
   </div>` : ''}
 </section>
+<section class="wrap legal">
+  <h4>Provozovatel</h4>
+  <p>${e(s.legal_name || s.name)}${s.legal_seat ? '<br>Sídlo: ' + e(s.legal_seat) : ''}${s.ico ? '<br>IČO: ' + e(s.ico) : ''}${s.legal_registry ? '<br>' + e(s.legal_registry.charAt(0).toUpperCase() + s.legal_registry.slice(1)) : ''}</p>
+</section>
 ${cta('Přijďte se podívat', 'Vyberte si lekci, která vám sedí, a zarezervujte si místo.',
       `<a class="btn btn-dark" href="${e(s.reservation_url)}" ${ext}>Rezervovat lekci</a><a class="btn btn-line" href="/rozvrh">Rozvrh</a>`)}`
   };
@@ -264,7 +312,7 @@ ${cta('Přijďte se podívat', 'Vyberte si lekci, která vám sedí, a zarezervu
 export function schedule(data) {
   const s = data.site, by = scheduleByDay(data), today = pragueNow().dow;
   return {
-    page: 'rozvrh', title: 'Rozvrh lekcí', desc: 'Týdenní rozvrh skupinových lekcí – pilates, kruhový trénink, HIIT, TAE-BO a další.', body: `
+    page: 'rozvrh', title: 'Rozvrh lekcí', seoTitle: 'Rozvrh lekcí | ' + s.name + ' Brno', desc: short('Aktuální týdenní rozvrh skupinových lekcí v Brně: ' + lessonNames(data, 6) + '. Max ' + (+(s.default_capacity || 10)) + ' lidí na lekci, rezervace online.', 160), body: `
 <section class="wrap page-head">
   <p class="eyebrow">Rozvrh</p>
   <h1>Rozvrh lekcí</h1>
@@ -301,7 +349,7 @@ ${(data.lessons || []).length ? `<section class="wrap section">
 export function pricing(data) {
   const s = data.site;
   return {
-    page: 'cenik', title: 'Ceník', desc: 'Ceník lekcí, permanentek a Wellness Karty s kreditem navíc.', body: `
+    page: 'cenik', title: 'Ceník', seoTitle: 'Ceník lekcí a permanentek | ' + s.name + ' Brno', desc: short('Ceník lekcí v Brně: ' + (data.pricing || []).map(g => g.title).join(', ') + '. ' + (data.pricing_notes || []).filter(Boolean).join(' '), 160), body: `
 <section class="wrap page-head">
   <p class="eyebrow">Ceník</p>
   <h1>Jednoduché ceny, žádné závazky</h1>
@@ -353,7 +401,7 @@ export function news(data, url) {
   const posts = publishedPosts(data, filter);
   const f = (href, label, on) => `<a href="${href}"${on ? ' aria-current="page"' : ''}>${label}</a>`;
   return {
-    page: 'aktuality', title: 'Aktuality a akce', desc: 'Novinky ze studia, změny rozvrhu a připravované akce.', body: `
+    page: 'aktuality', title: 'Aktuality a akce', desc: 'Novinky z fitness studia v Brně, změny rozvrhu a připravované akce a sportovní víkendy.', body: `
 <section class="wrap page-head">
   <p class="eyebrow">Aktuality a akce</p>
   <h1>Co se u nás děje</h1>
@@ -371,7 +419,7 @@ export function contact(data) {
   const s = data.site;
   const q = encodeURIComponent(s.address || '');
   return {
-    page: 'kontakt', title: 'Kontakt', desc: 'Adresa, telefon a otevírací doba – ' + s.name + ', Brno.', body: `
+    page: 'kontakt', title: 'Kontakt', seoTitle: 'Kontakt a otevírací doba | ' + s.name, desc: 'Najdete nás na adrese ' + s.address + ', kousek od centra Brna. Telefon ' + s.phone + ', otevírací doba a mapa.', body: `
 <section class="wrap page-head">
   <p class="eyebrow">Kontakt</p>
   <h1>Kde nás najdete</h1>
