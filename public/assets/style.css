@@ -261,3 +261,244 @@ img.portrait{object-position:50% 22%}
 /* horní linka mřížek jen v šířce obsahu */
 .benefits,.lessons{border-top:0;background-image:linear-gradient(var(--line),var(--line));background-repeat:no-repeat;background-size:calc(100% - 48px) 1px;background-position:24px 0}
 @media (max-width:600px){.benefits,.lessons{background-size:calc(100% - 36px) 1px;background-position:18px 0}}
+
+/* povinné údaje provozovatele */
+.legal{padding-top:72px}
+.legal p{color:var(--muted);font-size:.93rem;margin:0}
+
+/* =====================================================================
+   VZHLED V2 (prosinec 2026): černá + krémová + červená z loga
+   ===================================================================== */
+:root{
+  --ink:#0f0f0e; --ink-2:#191917; --ink-line:#2d2d2a;
+  --paper:#f3f1ec; --red:#e3262e; --red-dark:#bf1d24;
+  --soft:#f3f1ec; --soft-2:#e9e6df; --line:#e3e0d9;
+  --text:#121211; --muted:#6c6b66; --dark:#0f0f0e;
+  --head:"Archivo",system-ui,sans-serif;
+}
+h1,h2{font-family:var(--head);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:.95}
+h1{font-size:clamp(2.6rem,6.4vw,5.4rem)}
+h2{font-size:clamp(2rem,4.4vw,3.6rem)}
+h3{font-family:var(--head);font-weight:700;letter-spacing:-.01em}
+.eyebrow{display:inline-flex;align-items:center;gap:.6em;color:var(--muted);font-weight:700}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
+.page-head .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
+
+/* tlačítka */
+.btn{font-weight:600;letter-spacing:.01em}
+.btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:var(--red)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--red-dark);transform:translateY(-1px)}
+.btn-ink{background:var(--ink);color:#fff}.btn-ink:hover{background:#000;transform:translateY(-1px)}
+.btn-line:hover{background:var(--ink);border-color:var(--ink)}
+.btn-ghost-light{border:1px solid rgba(255,255,255,.45);color:#fff}.btn-ghost-light:hover{background:#fff;color:var(--ink);border-color:#fff}
+.link-arrow{font-weight:600;text-decoration:none;border-bottom:2px solid var(--red);padding-bottom:3px}
+.link-arrow:hover{color:var(--red)}
+
+/* hlavička – černá na celém webu */
+.site-header{background:rgba(15,15,14,.94);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid #000}
+.site-header.scrolled{border-bottom-color:var(--ink-line)}
+.logo-text b{color:#fff;font-family:var(--head);font-weight:800;letter-spacing:.01em}
+.logo-text i{color:var(--red)}
+.main-nav a:not(.btn){color:rgba(255,255,255,.78)}
+.main-nav a:not(.btn):hover,.main-nav a[aria-current]{color:#fff}
+.main-nav a[aria-current]::after{background:var(--red);height:2px}
+.nav-cta{background:var(--red)!important;color:#fff!important}.nav-cta:hover{background:var(--red-dark)!important}
+.nav-toggle span{background:#fff}
+.page-index .site-header{position:fixed;left:0;right:0}
+.page-index .site-header:not(.scrolled){background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0));border-bottom-color:transparent;backdrop-filter:none}
+
+/* podstránky – tmavá hlavička stránky */
+.page-head{background:var(--ink);color:#fff;max-width:none;padding:72px max(24px,calc((100% - var(--wrap))/2 + 24px)) 64px;margin-bottom:56px}
+.page-head .lead{color:rgba(255,255,255,.72)}
+.page-head .eyebrow{color:rgba(255,255,255,.6)}
+.page-head .btn-dark{background:var(--red)}
+.page-head .filters a{border-color:var(--ink-line);color:#fff}
+.page-head .filters a[aria-current]{background:var(--red);border-color:var(--red)}
+.post{padding-top:56px}
+
+/* hero */
+.hero2{position:relative;min-height:min(100svh,900px);display:flex;align-items:flex-end;color:#fff;background:var(--ink);overflow:hidden}
+.hero2-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform:scale(1.04);animation:heroZoom 14s ease-out forwards}
+@keyframes heroZoom{to{transform:scale(1)}}
+.hero2-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,9,.88) 0%,rgba(10,10,9,.55) 45%,rgba(10,10,9,.2) 100%),linear-gradient(0deg,rgba(10,10,9,.75),rgba(10,10,9,0) 45%)}
+.hero2-inner{position:relative;padding-top:150px;padding-bottom:110px;width:100%}
+.hero2 h1{font-size:clamp(3rem,8.2vw,7.4rem);line-height:.9;letter-spacing:-.035em;margin-bottom:.4em;max-width:10ch}
+.hero2 h1 em{font-style:italic;color:var(--red);font-weight:900}
+.eyebrow.light{color:rgba(255,255,255,.8)}
+.lead.light{color:rgba(255,255,255,.82);max-width:46ch}
+.scroll-cue{position:absolute;right:24px;bottom:30px;color:rgba(255,255,255,.7);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.2em;text-decoration:none;writing-mode:vertical-rl}
+
+/* běžící pruh */
+.ticker{background:var(--red);color:#fff;overflow:hidden;white-space:nowrap}
+.ticker-track{display:inline-flex;align-items:center;gap:30px;padding:20px 0;animation:tick 34s linear infinite;font:800 1rem/1 var(--head);text-transform:uppercase;letter-spacing:.06em}
+.ticker i{font-style:normal;color:rgba(255,255,255,.55)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* sekce */
+.sec-dark{background:var(--ink);color:#fff}
+.sec-dark .eyebrow{color:rgba(255,255,255,.6)}
+.sec-dark .muted{color:rgba(255,255,255,.65)}
+.sec-dark .link-arrow{color:#fff}
+.sec-dark .section{padding-bottom:110px}
+.sec-paper{background:var(--paper)}
+.section-pad{padding-top:100px;padding-bottom:100px}
+.band{background:var(--paper)}
+
+/* karty lekcí */
+.lesson-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lesson-card{display:flex;flex-direction:column;text-decoration:none;color:#fff;background:var(--ink-2);border:1px solid var(--ink-line);border-radius:18px;overflow:hidden;transition:transform .3s,border-color .3s}
+.lesson-card:hover{transform:translateY(-6px);border-color:var(--red)}
+.lc-media{position:relative;overflow:hidden}
+.lc-media .lc-img,.lc-media .ph{aspect-ratio:4/3;width:100%;object-fit:cover;border-radius:0;transition:transform .6s;filter:saturate(.9)}
+.lesson-card:hover .lc-img{transform:scale(1.06)}
+.lc-num{position:absolute;left:16px;top:14px;font:900 2.4rem/1 var(--head);color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.lc-body{padding:22px 24px 26px;display:flex;flex-direction:column;flex:1}
+.lc-body h3{font-size:1.5rem;text-transform:uppercase;margin-bottom:.4em}
+.lc-body p{color:rgba(255,255,255,.62);font-size:.93rem;flex:1}
+.lc-more{font-weight:600;font-size:.9rem;margin-top:.8rem}
+.lc-more b{color:var(--red);display:inline-block;transition:transform .2s}
+.lesson-card:hover .lc-more b{transform:translateX(4px)}
+
+/* čísla */
+.stats{background:var(--paper);border-bottom:1px solid var(--line)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:54px 24px 50px 0;border-right:1px solid var(--line)}
+.stat:not(:first-child){padding-left:28px}
+.stat:last-child{border-right:0}
+.stat strong{display:block;font:900 clamp(2.6rem,5vw,4.4rem)/1 var(--head);letter-spacing:-.03em;color:var(--red);text-transform:uppercase}
+.stat span{display:block;margin-top:.5rem;color:var(--muted);font-weight:500}
+
+/* dnešní lekce */
+.lesson-list{background:#fff;border-radius:18px;box-shadow:0 1px 0 var(--line),0 20px 40px -24px rgba(0,0,0,.25)}
+.lesson-list li{grid-template-columns:110px 1fr auto}
+.lesson-list .time{font:800 1.3rem/1 var(--head);color:var(--text)}
+.lesson-list .time small{display:block;font:500 .8rem var(--body);color:var(--muted);margin-top:.3em}
+.lesson-list .name{font-weight:600;font-size:1.02rem}
+
+/* mozaika */
+.mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:250px 250px;gap:14px}
+.mosaic figure{margin:0;position:relative;border-radius:18px;overflow:hidden}
+.mosaic .m0{grid-column:span 2;grid-row:span 2}
+.mosaic .mosaic-img,.mosaic .ph{width:100%;height:100%;object-fit:cover;border-radius:0;transition:transform .6s}
+.mosaic figure:hover .mosaic-img{transform:scale(1.05)}
+.mosaic figcaption{position:absolute;left:12px;bottom:12px;background:var(--ink);color:#fff;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;padding:.55em .85em;border-radius:999px}
+
+/* ceník – dlaždice */
+.price-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.price-tile{position:relative;display:flex;flex-direction:column;gap:.5rem;padding:34px 30px;background:var(--ink-2);border:1px solid var(--ink-line);border-radius:18px;text-decoration:none;color:#fff;transition:transform .3s,border-color .3s}
+.price-tile:hover{transform:translateY(-6px);border-color:var(--red)}
+.price-tile.featured{background:var(--red);border-color:var(--red)}
+.price-tile.featured .pt-label,.price-tile.featured .pt-go{color:rgba(255,255,255,.85)}
+.pt-badge{position:absolute;top:16px;right:16px;background:#fff;color:var(--red);font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;padding:.45em .8em;border-radius:999px}
+.pt-label{color:rgba(255,255,255,.6);font-weight:500}
+.price-tile strong{font:900 clamp(2.4rem,4vw,3.4rem)/1 var(--head);letter-spacing:-.03em;margin:.3rem 0 .6rem}
+.pt-sub{font-size:.8rem;color:rgba(255,255,255,.6)}
+.pt-go{margin-top:auto;font-weight:600;font-size:.88rem;color:rgba(255,255,255,.7)}
+.price-note{margin-top:1.4rem;color:rgba(255,255,255,.6);font-size:.9rem}
+.price-note span{color:var(--red);margin:0 .4em}
+
+/* první návštěva */
+.first-visit{display:grid;grid-template-columns:1fr 1.3fr;gap:64px;align-items:start}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq details:first-child{border-top:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 0;font:700 1.1rem var(--head);display:flex;justify-content:space-between;gap:1rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--paper);font:600 1.1rem/1 var(--body);transition:background .2s,color .2s}
+.faq details[open] summary::after{content:"−";background:var(--red);color:#fff}
+.faq p{color:var(--muted);margin:0 0 20px;max-width:56ch}
+.faq a{color:var(--red)}
+
+/* lektorky */
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.team-item{text-decoration:none;display:flex;flex-direction:column;gap:.2rem;color:#fff}
+.team-media{border-radius:18px;overflow:hidden;margin-bottom:.8rem}
+.team-item .team-img,.team-item .ph{aspect-ratio:4/5;object-fit:cover;object-position:50% 22%;width:100%;border-radius:0;transition:transform .6s;filter:grayscale(.25)}
+.team-item:hover .team-img{transform:scale(1.05);filter:none}
+.team-item strong{font:700 1.15rem var(--head)}
+.team-item span{color:rgba(255,255,255,.6);font-size:.88rem}
+
+/* aktuality */
+.card h3{font-family:var(--head);font-weight:700}
+.tag-akce{background:var(--red)}
+.card-body.no-img{border:1px solid var(--line);border-radius:18px;padding:26px;height:100%;transition:border-color .2s}
+.card-link:hover .card-body.no-img{border-color:var(--red)}
+
+/* závěrečná výzva */
+.cta-red{background:var(--red);color:#fff;text-align:center;padding:120px 0 128px;position:relative;overflow:hidden}
+.cta-red h2{font-size:clamp(2.8rem,7vw,6rem)}
+.cta-red p{color:rgba(255,255,255,.85);max-width:46ch;margin:0 auto}
+.cta{background:var(--ink);color:#fff;border-radius:24px;margin:40px auto 100px;padding:90px 24px}
+.cta p{color:rgba(255,255,255,.7)}
+.cta .btn-dark{background:var(--red)}
+.cta .btn-line{border-color:rgba(255,255,255,.45);color:#fff}.cta .btn-line:hover{background:#fff;color:var(--ink)}
+
+/* patička */
+.site-footer{background:var(--ink);color:rgba(255,255,255,.78)}
+.site-footer h4{color:rgba(255,255,255,.5)}
+.site-footer .muted{color:rgba(255,255,255,.55)}
+.footer-bottom{border-top-color:var(--ink-line)}
+.site-footer .hours dt{color:rgba(255,255,255,.5)}
+
+/* ostatní stránky – akcenty */
+.benefit .num,.facts strong{color:var(--red)}
+.price-group{background:var(--paper)}
+.price-head h2{font-size:2rem}
+.price-list .price{font:800 1.25rem var(--head)}
+.price-list em{background:var(--red);color:#fff}
+.trainer-lead h3{font-size:clamp(2rem,3.6vw,3rem);text-transform:uppercase}
+.slot .time{color:var(--red);font-weight:700}
+.day.is-today{background:#fdf1f1}
+.today-dot{background:var(--red)}
+.slot:hover{border-color:var(--red)}
+.lesson-filter button[aria-pressed=true],.day-tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.lesson-filter button:hover{border-color:var(--red)}
+.lesson:target{outline-color:var(--red)}
+.notes li{border-color:var(--red)}
+.map-ph .btn-dark{background:var(--red)}
+
+/* rozvrh: filtr lekcí */
+.lesson-filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.lesson-filter button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.6em 1.05em;font:600 .86rem var(--body);color:var(--text);cursor:pointer;transition:border-color .2s}
+.slot[hidden]{display:none!important}
+.lesson .lesson-img{aspect-ratio:16/10;object-fit:cover;width:100%;border-radius:10px;margin-bottom:1rem}
+.lesson{scroll-margin-top:100px}
+.lesson:target{background:var(--paper);border-radius:var(--radius);outline:2px solid var(--red)}
+
+/* animace při scrollování (jen když funguje JS) */
+.js .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.ticker-track,.hero2-bg{animation:none}.js .reveal{opacity:1;transform:none;transition:none}}
+
+@media (max-width:980px){
+  .lesson-cards,.price-tiles{grid-template-columns:1fr 1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat{padding:36px 16px 34px 0!important;border-right:0;border-bottom:1px solid var(--line)}
+  .stat:nth-child(2n){padding-left:20px!important;border-left:1px solid var(--line)}
+  .mosaic{grid-template-columns:1fr 1fr;grid-template-rows:220px 170px 170px}
+  .mosaic .m0{grid-column:span 2;grid-row:span 1}
+  .mosaic .m3,.mosaic .m4{display:none}
+  .first-visit{grid-template-columns:1fr;gap:32px}
+  .team{grid-template-columns:1fr 1fr}
+  .main-nav{background:var(--ink);border-bottom-color:var(--ink-line)}
+  .main-nav a:not(.btn){color:#fff;border-bottom-color:var(--ink-line)}
+  .page-index.nav-open .site-header{background:var(--ink)}
+  .day-tabs button{border-color:var(--line)}
+}
+@media (max-width:600px){
+  .lesson-cards,.price-tiles{grid-template-columns:1fr}
+  .hero2-inner{padding-bottom:84px}
+  .hero2-shade{background:linear-gradient(0deg,rgba(10,10,9,.92) 0%,rgba(10,10,9,.55) 55%,rgba(10,10,9,.35) 100%)}
+  .scroll-cue{display:none}
+  .lesson-filter{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .lesson-filter button{white-space:nowrap}
+  .lesson-list li{grid-template-columns:1fr auto}
+  .page-head{padding-top:48px;padding-bottom:44px;margin-bottom:36px}
+  .cta{border-radius:0;margin:40px 0 0}
+  .stat strong{font-size:2.4rem}
+}
+
+/* velká písmena + čeština: místo pro háčky a čárky */
+h1,h2{line-height:1.04}
+.hero2 h1{line-height:.98}
+.cta-red h2{line-height:1}
+.stat strong{white-space:nowrap}
