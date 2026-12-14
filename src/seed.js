@@ -7,6 +7,9 @@ export default {
   "email": "martina@wellnesscentrummz.cz",
   "address": "Milady Horákové 28, 602 00 Brno",
   "ico": "04875826",
+  "legal_name": "Martina Zábranská",
+  "legal_seat": "",
+  "legal_registry": "zapsaná v živnostenském rejstříku",
   "hours": [
    {
     "days": "Pondělí – Pátek",
