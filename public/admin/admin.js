@@ -199,10 +199,10 @@
     lekce: { label: 'Druhy lekcí', render() {
       const wrap = h('div');
       const draw = () => {
-        wrap.replaceChildren(sectionHead('Druhy lekcí', 'Popisy lekcí na stránce Rozvrh. Názvy se nabízejí i při úpravě rozvrhu.',
+        wrap.replaceChildren(sectionHead('Druhy lekcí', 'Popisy lekcí na stránce Rozvrh. První 3 lekce (bez začátečníků) se ukazují jako karty na úvodu – pořadí měníte šipkami.',
           h('button', { class: 'btn btn-dark', onclick: () => { D.lessons.push({ name: '', desc: '' }); markDirty(); draw(); } }, '+ Přidat lekci')));
         D.lessons.forEach(l => wrap.append(h('div', { class: 'card' },
-          field('Název', l, 'name'), field('Popis', l, 'desc', 'textarea', { rows: 3 }),
+          field('Název', l, 'name'), field('Popis', l, 'desc', 'textarea', { rows: 3 }), imageField('Fotka lekce (karta na úvodu, ideálně na šířku)', l, 'image'),
           h('div', { class: 'row-end' }, listControls(D.lessons, l, draw)))));
       };
       draw(); return wrap;
@@ -238,6 +238,9 @@
             field('Výchozí kapacita lekce', s, 'default_capacity', 'number', { hint: 'Zobrazuje se na webu jako „max X lidí“.' })),
           field('Odkaz na rezervační systém', s, 'reservation_url', 'url'),
           h('div', { class: 'grid g2' }, field('Facebook (URL)', s, 'facebook', 'url'), field('Instagram (URL)', s, 'instagram', 'url'))),
+        h('div', { class: 'card' }, h('h3', {}, 'Povinné údaje (stránka O nás)'), h('p', { class: 'muted' }, 'Podle zákona musí být na webu jméno, sídlo, IČO a údaj o zápisu do rejstříku.'),
+          h('div', { class: 'grid g2' }, field('Jméno / název firmy', s, 'legal_name', 'text', { placeholder: 'Martina Zábranská' }), field('Sídlo (dle rejstříku)', s, 'legal_seat', 'text', { placeholder: 'Ulice 1, 600 00 Brno' })),
+          field('Údaj o zápisu', s, 'legal_registry', 'text', { placeholder: 'zapsaná v živnostenském rejstříku' })),
         h('div', { class: 'card' }, hours),
         h('div', { class: 'card' }, h('h3', {}, 'Texty'),
           field('Krátký popis (patička, vyhledávače)', s, 'tagline'),
