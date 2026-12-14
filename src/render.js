@@ -3,7 +3,7 @@
 export const DAYS = { 1: 'Pondělí', 2: 'Úterý', 3: 'Středa', 4: 'Čtvrtek', 5: 'Pátek', 6: 'Sobota', 7: 'Neděle' };
 const DAYS_SHORT = { 1: 'Po', 2: 'Út', 3: 'St', 4: 'Čt', 5: 'Pá', 6: 'So', 7: 'Ne' };
 const MONTHS = ['', 'ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
-const V = '5'; // verze CSS/JS kvůli cache
+const V = '7'; // verze CSS/JS kvůli cache
 
 export const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const para = s => String(s || '').trim().split(/\n\s*\n/).filter(p => p.trim()).map(p => '<p>' + e(p.trim()).replace(/\n/g, '<br>\n') + '</p>').join('');
@@ -15,6 +15,7 @@ const img = (p, alt, cls = '') => !p
   ? `<div class="ph ${e(cls)}" role="img" aria-label="${e(alt)}"><span>foto</span></div>`
   : `<img class="${e(cls)}" src="${e(src(p))}" alt="${e(alt)}" loading="lazy">`;
 const ext = 'target="_blank" rel="noopener"';
+export const slug = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export function pragueNow() {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' })
@@ -59,7 +60,7 @@ ${page === 'index' && origin ? `<script type="application/ld+json">${jsonLd(data
 ${s.hero_image && origin ? `<meta property="og:image" content="${e(origin + src(s.hero_image))}">` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v=${V}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
@@ -156,8 +157,8 @@ const hours = s => `<dl class="hours">${(s.hours || []).map(h => `<dt>${e(h.days
 const postCard = p => `
 <article class="card">
   <a href="/aktuality?id=${encodeURIComponent(p.id)}" class="card-link">
-    ${img(p.image, p.title, 'card-img')}
-    <div class="card-body">
+    ${p.image ? img(p.image, p.title, 'card-img') : ''}
+    <div class="card-body${p.image ? '' : ' no-img'}">
       <p class="meta"><span class="tag tag-${e(p.type)}">${p.type === 'akce' ? 'Akce' : 'Aktualita'}</span>
         ${p.type === 'akce' && p.event_date ? e(p.event_date) : e(czDate(p.date))}</p>
       <h3>${e(p.title)}</h3>
@@ -179,72 +180,152 @@ export function home(data) {
   const today = scheduleByDay(data)[now.dow];
   const posts = publishedPosts(data).slice(0, 3);
   const res = `href="${e(s.reservation_url)}" ${ext}`;
+  const gallery = (data.gallery || []).filter(g => g.image);
+  const lessons = (data.lessons || []).filter(l => !/začátečník/i.test(l.name));
+  const featured = [...lessons.filter(l => l.image), ...lessons.filter(l => !l.image)].slice(0, 3)
+    .map((l, i) => ({ ...l, img: l.image || (gallery[i + 1] || gallery[i] || {}).image }));
+  const prices = ((data.pricing || [])[0]?.items || []).slice(0, 3);
+  const tick = [`Max ${cap} lidí na lekci`, 'Klimatizované studio', 'Pro muže i ženy', 'Kousek od centra Brna', 'Multisport', 'Studentská sleva 20 %'];
+  const tickHtml = [...tick, ...tick].map(t => `<span>${e(t)}</span><i aria-hidden="true">✦</i>`).join('');
+  const trainers = (data.trainers || []).slice(0, 4);
+  const perWeek = (data.schedule || []).length;
+  const stats = [['20+', 'let lektorské praxe'], ['max ' + cap, 'lidí na lekci'], [String((data.lessons || []).length), 'druhů lekcí'], [String(perWeek), 'lekcí každý týden']];
   return {
     page: 'index', title: '', seoTitle: s.name + ' | Skupinové lekce a fitness Brno', desc: short('Fitness studio kousek od centra Brna. ' + lessonNames(data) + ' v malých skupinách do ' + cap + ' lidí. Klimatizace, pro muže i ženy.', 160), body: `
-<section class="hero wrap">
-  <div class="hero-text">
-    <p class="eyebrow">Fitness studio · Brno</p>
-    <h1>Cvičení v&nbsp;malé skupině, kousek od&nbsp;centra Brna.</h1>
-    <p class="lead">Maximálně ${cap} lidí na lekci, klimatizované studio a lektorky, které vás znají jménem. Pro muže i&nbsp;ženy, začátečníky i&nbsp;pokročilé.</p>
+<section class="hero2">
+  ${s.hero_image ? `<img class="hero2-bg" src="${e(src(s.hero_image))}" alt="" fetchpriority="high">` : ''}
+  <div class="hero2-shade"></div>
+  <div class="wrap hero2-inner">
+    <p class="eyebrow light"><span class="dot"></span>Fitness studio · Brno · Milady Horákové</p>
+    <h1>Malá skupina.<br><em>Velký</em> výsledek.</h1>
+    <p class="lead light">Skupinové lekce pro max. ${cap} lidí, klimatizované studio a lektorky, které vás znají jménem. Pro muže i&nbsp;ženy, začátečníky i&nbsp;pokročilé.</p>
     <div class="actions">
-      <a class="btn btn-dark" ${res}>Rezervovat lekci</a>
-      <a class="btn btn-line" href="/rozvrh">Zobrazit rozvrh</a>
+      <a class="btn btn-red" ${res}>Rezervovat lekci ↗</a>
+      <a class="btn btn-ghost-light" href="/rozvrh">Rozvrh lekcí</a>
     </div>
   </div>
-  <div class="hero-media">${img(s.hero_image, 'Studio ' + s.name, 'hero-img')}</div>
+  <a class="scroll-cue" href="#lekce" aria-label="Posunout dolů">Scroll ↓</a>
 </section>
 
-<section class="wrap benefits" aria-label="Proč k nám">
-  <div class="benefit"><span class="num">01</span><h3>Blízko centra</h3><p>Pár minut z centra Brna, snadno se k nám dostanete MHD i autem.</p></div>
-  <div class="benefit"><span class="num">02</span><h3>Max ${cap} lidí na lekci</h3><p>Malé skupiny, takže lektorka má čas na každého a opraví vám techniku.</p></div>
-  <div class="benefit"><span class="num">03</span><h3>Klimatizované studio</h3><p>Příjemné cvičení po celý rok, i v nejteplejších letních dnech.</p></div>
-  <div class="benefit"><span class="num">04</span><h3>Pro muže i ženy</h3><p>Lekce jsou pro každého bez ohledu na věk a kondici, ať začínáte, nebo cvičíte léta.</p></div>
-  <div class="benefit"><span class="num">05</span><h3>Přátelské prostředí</h3><p>Žádný anonymní fitness řetězec. U nás se lidé znají a rádi se vracejí.</p></div>
-  <div class="benefit"><span class="num">06</span><h3>Studio jen pro vás</h3><p>Celé studio si můžete rezervovat pro sebe, svou partu nebo svého trenéra.</p></div>
+<div class="ticker" aria-label="Proč k nám"><div class="ticker-track">${tickHtml}</div></div>
+
+<section class="sec-dark" id="lekce">
+  <div class="wrap section">
+    <div class="section-head reveal">
+      <div><p class="eyebrow"><span class="dot"></span>Co cvičíme</p><h2>Lekce, na které se<br>budete těšit</h2></div>
+      <a class="link-arrow" href="/rozvrh">Všechny lekce a rozvrh →</a>
+    </div>
+    <div class="lesson-cards">
+      ${featured.map((l, i) => `
+      <a class="lesson-card reveal" style="--d:${i * 90}ms" href="/rozvrh#${slug(l.name)}">
+        <div class="lc-media">${img(l.img, l.name, 'lc-img')}<span class="lc-num">0${i + 1}</span></div>
+        <div class="lc-body">
+          <h3>${e(l.name)}</h3>
+          <p>${e(short(l.desc, 120))}</p>
+          <span class="lc-more">Více o lekci <b>→</b></span>
+        </div>
+      </a>`).join('')}
+    </div>
+  </div>
 </section>
 
-<section class="band">
-  <div class="wrap split">
-    <div>
-      <p class="eyebrow">Dnes · ${DAYS[now.dow]} ${now.day}. ${now.month}.</p>
+<section class="stats">
+  <div class="wrap stats-grid">
+    ${stats.map(([n, t], i) => `<div class="stat reveal" style="--d:${i * 80}ms"><strong>${e(n)}</strong><span>${e(t)}</span></div>`).join('')}
+  </div>
+</section>
+
+<section class="sec-paper">
+  <div class="wrap split section-pad">
+    <div class="reveal">
+      <p class="eyebrow"><span class="dot"></span>Dnes · ${DAYS[now.dow]} ${now.day}. ${now.month}.</p>
       <h2>Dnešní lekce</h2>
       <p class="muted">Kompletní týdenní přehled najdete v rozvrhu. Místo si rezervujete online za pár vteřin.</p>
       <a class="link-arrow" href="/rozvrh">Celý rozvrh →</a>
     </div>
-    <div>
+    <div class="reveal" style="--d:100ms">
       ${today.length ? `<ul class="lesson-list">${today.map(l => `
         <li>
-          <span class="time">${e(l.start)}–${e(l.end)}</span>
+          <span class="time">${e(l.start)}<small>–${e(l.end)}</small></span>
           <span class="name">${e(l.lesson)}${l.trainer ? `<small>${e(l.trainer)}</small>` : ''}</span>
-          <a class="btn btn-sm btn-line" ${res}>Rezervovat</a>
+          <a class="btn btn-sm btn-dark" ${res}>Rezervovat</a>
         </li>`).join('')}
       </ul>` : `<p class="empty">Dnes nemáme žádné skupinové lekce. Podívejte se na <a href="/rozvrh">rozvrh na další dny</a>.</p>`}
     </div>
   </div>
 </section>
 
-<section class="wrap split rental">
-  <div class="rental-media">${img(s.rental_image || s.about_image, 'Interiér studia', 'cover')}</div>
-  <div>
-    <p class="eyebrow">Pronájem studia</p>
-    <h2>Zarezervujte si studio jen pro sebe</h2>
-    ${para(s.rental_text)}
-    <div class="actions">
-      <a class="btn btn-dark" href="${e(telHref(s.phone))}">Zavolat ${e(s.phone)}</a>
-      <a class="btn btn-line" href="mailto:${e(s.email)}?subject=Pron%C3%A1jem%20studia">Napsat e‑mail</a>
+${gallery.length >= 4 ? `<section class="wrap section">
+  <div class="section-head reveal">
+    <div><p class="eyebrow"><span class="dot"></span>Živě ze studia</p><h2>Podívejte se k nám</h2></div>
+    <a class="link-arrow" href="/o-nas#studio">Celá galerie →</a>
+  </div>
+  <div class="mosaic reveal">${gallery.slice(0, 5).map((g, i) => `
+    <figure class="m${i}">${img(g.image, g.caption || 'Studio', 'mosaic-img')}${g.caption ? `<figcaption>${e(g.caption)}</figcaption>` : ''}</figure>`).join('')}
+  </div>
+</section>` : ''}
+
+${prices.length ? `<section class="sec-dark">
+  <div class="wrap section">
+    <div class="section-head reveal">
+      <div><p class="eyebrow"><span class="dot"></span>Ceník</p><h2>Jednoduché ceny.<br>Žádné závazky.</h2></div>
+      <a class="link-arrow" href="/cenik">Celý ceník →</a>
+    </div>
+    <div class="price-tiles">${prices.map((p, i) => `
+      <a class="price-tile reveal${i === 1 ? ' featured' : ''}" style="--d:${i * 90}ms" href="/cenik">${i === 1 ? '<span class="pt-badge">Nejoblíbenější</span>' : ''}<span class="pt-label">${e(p.label)}</span><strong>${e(p.price)}</strong>${p.sub ? `<span class="pt-sub">${e(p.sub)}</span>` : ''}<span class="pt-go">Zobrazit ceník →</span></a>`).join('')}
+    </div>
+    ${(data.pricing_notes || []).filter(Boolean).length ? `<p class="price-note">${data.pricing_notes.filter(Boolean).map(e).join(' <span>✦</span> ')}</p>` : ''}
+  </div>
+</section>` : ''}
+
+<section class="wrap section">
+  <div class="first-visit">
+    <div class="reveal">
+      <p class="eyebrow"><span class="dot"></span>Před první lekcí</p>
+      <h2>Jdete k nám<br>poprvé?</h2>
+      <p class="muted">Nemusíte mít kondici ani zkušenosti. Lektorka vám všechno ukáže a cviky přizpůsobí.</p>
+      <div class="actions"><a class="btn btn-red" ${res}>Rezervovat první lekci ↗</a></div>
+    </div>
+    <div class="faq reveal" style="--d:100ms">
+      <details open><summary>Jak se přihlásím?</summary><p>Vyberte si lekci v rozvrhu a rezervujte si místo online. Na lekci je max. ${cap} lidí, proto doporučujeme rezervovat předem.</p></details>
+      <details><summary>Co si mám vzít?</summary><p>Pohodlné sportovní oblečení, čistou obuv, ručník a pití. Pomůcky ke cvičení máme ve studiu.</p></details>
+      <details><summary>Zvládnu to jako začátečník?</summary><p>Ano. Lekce vedeme v malých skupinách, takže lektorka má čas opravit techniku každému. Pro úplné začátečníky máme i Pilates pro začátečníky.</p></details>
+      <details><summary>Jak můžu platit?</summary><p>Jednorázovým vstupem, permanentkou, Wellness Kartou s kreditem navíc nebo kartou Multisport (virtuální). Podrobnosti najdete v <a href="/cenik">ceníku</a>.</p></details>
+      <details><summary>Můžu si studio pronajmout?</summary><p>Ano, celé studio si můžete rezervovat jen pro sebe, svou partu nebo trenéra. Zavolejte na <a href="${e(telHref(s.phone))}">${e(s.phone)}</a>.</p></details>
     </div>
   </div>
 </section>
 
+${trainers.length ? `<section class="sec-dark">
+  <div class="wrap section">
+    <div class="section-head reveal">
+      <div><p class="eyebrow"><span class="dot"></span>Lektorky</p><h2>Kdo s vámi cvičí</h2></div>
+      <a class="link-arrow" href="/o-nas#lektorky">Více o lektorkách →</a>
+    </div>
+    <div class="team">${trainers.map((t, i) => `
+      <a class="team-item reveal" style="--d:${i * 90}ms" href="/o-nas#lektorky"><div class="team-media">${img(t.photo, t.name, 'team-img')}</div><strong>${e(t.name)}</strong><span>${e(t.role)}</span></a>`).join('')}
+    </div>
+  </div>
+</section>` : ''}
+
 ${posts.length ? `<section class="wrap section">
-  <div class="section-head">
-    <h2>Aktuality a akce</h2>
+  <div class="section-head reveal">
+    <div><p class="eyebrow"><span class="dot"></span>Novinky</p><h2>Aktuality a akce</h2></div>
     <a class="link-arrow" href="/aktuality">Všechny zprávy →</a>
   </div>
-  <div class="cards">${posts.map(postCard).join('')}</div>
+  <div class="cards reveal">${posts.map(postCard).join('')}</div>
 </section>` : ''}
-${cta('První lekce? Stačí přijít.', 'Vyberte si termín v rezervačním systému, vezměte si pohodlné oblečení a pití. Zbytek vyřešíme spolu.',
-      `<a class="btn btn-dark" ${res}>Rezervovat lekci</a><a class="btn btn-line" href="/cenik">Ceník</a>`)}`
+
+<section class="cta-red">
+  <div class="wrap reveal">
+    <h2>Připraveni<br>začít?</h2>
+    <p>Vyberte si termín, vezměte si pohodlné oblečení a pití. Zbytek vyřešíme spolu.</p>
+    <div class="actions center">
+      <a class="btn btn-ink" ${res}>Rezervovat lekci ↗</a>
+      <a class="btn btn-ghost-light" href="${e(telHref(s.phone))}">${e(s.phone)}</a>
+    </div>
+  </div>
+</section>`
   };
 }
 
@@ -320,6 +401,10 @@ export function schedule(data) {
   <div class="actions"><a class="btn btn-dark" href="${e(s.reservation_url)}" ${ext}>Otevřít rezervace ↗</a></div>
 </section>
 <section class="wrap">
+  ${(() => { const names = [...new Set((data.schedule || []).map(l => l.lesson).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'cs'));
+    return names.length > 1 ? `<div class="lesson-filter" role="group" aria-label="Filtrovat podle lekce">
+    <button type="button" data-filter="" aria-pressed="true">Všechny lekce</button>${names.map(n => `<button type="button" data-filter="${e(n)}" aria-pressed="false">${e(n)}</button>`).join('')}
+  </div>` : ''; })()}
   <div class="day-tabs" role="tablist" aria-label="Dny v týdnu">
     ${Object.entries(DAYS_SHORT).map(([n, d]) => `<button role="tab" data-day="${n}" aria-selected="${+n === today}">${d}</button>`).join('')}
   </div>
@@ -327,8 +412,9 @@ export function schedule(data) {
     ${Object.entries(DAYS).map(([n, day]) => `
     <div class="day${+n === today ? ' is-today is-active' : ''}" data-day="${n}">
       <h3>${day}${+n === today ? ' <span class="today-dot">dnes</span>' : ''}</h3>
+      <p class="empty filter-empty" hidden>Žádná vybraná lekce</p>
       ${!by[n].length ? '<p class="empty">Bez lekcí</p>' : by[n].map(l => `
-        <a class="slot" href="${e(s.reservation_url)}" ${ext}>
+        <a class="slot" data-lesson="${e(l.lesson)}" href="${e(s.reservation_url)}" ${ext}>
           <span class="time">${e(l.start)}–${e(l.end)}</span>
           <span class="name">${e(l.lesson)}</span>
           <span class="sub">${l.trainer ? e(l.trainer) + ' · ' : ''}max ${capacity(l, data)} osob</span>
@@ -340,7 +426,7 @@ export function schedule(data) {
 ${(data.lessons || []).length ? `<section class="wrap section">
   <div class="section-head"><h2>Co u nás cvičíme</h2></div>
   <div class="lessons">${data.lessons.map(l => `
-    <article class="lesson"><h3>${e(l.name)}</h3><p class="muted">${e(l.desc)}</p></article>`).join('')}
+    <article class="lesson" id="${slug(l.name)}">${l.image ? img(l.image, l.name, 'lesson-img') : ''}<h3>${e(l.name)}</h3><p class="muted">${e(l.desc)}</p></article>`).join('')}
   </div>
 </section>` : ''}`
   };
